@@ -1,0 +1,7 @@
+__pycache__/
+*.db
+.env
+
+#__pycache__/  → Python cache files (trash)
+#*.db          → SQLite databases (danger)
+#.env          → secrets (passwords, keys)
