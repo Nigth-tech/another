@@ -1,8 +1,16 @@
+import os
+from dotenv import load_dotenv
 from flask import Flask, request, jsonify
 from models import create_users_table, insert_user, get_user_by_username
 from utils import hash_password, verify_password
 
+# load variables from .env file
+load_dotenv()
+
 app = Flask(__name__)
+
+# read secret key safely
+app.secret_key = os.getenv("SECRET_KEY")
 
 # create table when app starts
 create_users_table()
@@ -10,7 +18,6 @@ create_users_table()
 @app.route("/register", methods=["POST"])
 def register():
     data = request.get_json()
-
     # basic validation
     if not data or "username" not in data or "password" not in data:
         return jsonify({"error": "Missing data"}), 400

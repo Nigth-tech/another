@@ -1,12 +1,18 @@
 import sqlite3
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 def get_db():
     # connect to the database file
-    conn = sqlite3.connect("database.db")
+    db_name = os.getenv("DATABASE_NAME")  # read from env
+    conn = sqlite3.connect(db_name)
+    conn.row_factory = sqlite3.Row
 
     # allow rows to behave like dictionaries
     # example: row["username"] instead of row[1]
-    conn.row_factory = sqlite3.Row
+    
 
     return conn
 
