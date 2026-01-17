@@ -22,7 +22,7 @@ def insert_user(username, password):
     cursor = conn.cursor()
 
     cursor.execute(
-        "INSERT INTO users (username, password) VALUES (?, ?)",
+        "INSERT INTO users (username,password) VALUES (?,?)",  
         (username, password)   # placeholders prevent SQL injection
     )
 
@@ -34,7 +34,7 @@ def get_user_by_username(username):
     cursor = conn.cursor()
 
     cursor.execute(
-        "SELECT * FROM users WHERE username = ?",
+        "SELECT password FROM users WHERE username = ?",
         (username,)
     )
 
