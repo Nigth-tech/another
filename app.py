@@ -1,13 +1,17 @@
+import jwt
 import os
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify,session
-from models import create_users_table, insert_user, get_user_by_username ,get_notes_by_user ,get_note_by_id, create_note ,create_note_table , update_note,delete_note,require_login
+from models import create_users_table, insert_user, get_user_by_username ,get_notes_by_user ,get_note_by_id, create_note ,create_note_table , update_note,delete_note,require_login, get_user_by_id
 from utils import hash_password, verify_password
+from functools import wraps
 
 # load variables from .env file
 load_dotenv()
 
 app = Flask(__name__)
+
+SECRET_KEY = "super-secret-key"  # env var later
 
 # REQUIRED for sessions
 # secret key signs the session so it cannot be modified
@@ -50,20 +54,74 @@ def login():
         return jsonify({"error": "User not found"}), 404
 
     # user["password"] comes from database
-    if not verify_password(user["password"], data["password"]):
+    if not verify_password(user[2], data["password"]):
         return jsonify({"error": "Wrong password"}), 401
-    # store user id in session (NOT password)
-    session["user_id"] = user["id"]
-    return jsonify({"message": "Login successful"}), 200
+    
 
+    token= jwt.encode(
+        {"user_id":user[0]},
+        SECRET_KEY,
+        algorithm="HS256"
+    )
+   
+    # old sessions
+    # store user id in session (NOT password)
+    #session["user_id"] = user["id"]
+
+
+    return jsonify({"token": token,
+                   "message":"logged in succesfully"}), 200
+
+
+#@app.route("/profile")
+#@require_jwt
+#def profile():
+    # check if user is logged in
+ #   if "user_id" not in session:
+  #      return jsonify({"error": "Unauthorized"}), 401
+
+   # return jsonify({"message": "Welcome to your profile"})
+
+
+
+def require_jwt(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+       # first thing we do is to know is this person allowed to do this action
+        #check if user is logged in
+    
+       
+     auth_header = request.headers.get("Authorization")
+
+     if not auth_header:
+            return jsonify({"error": "Missing token"}), 401
+
+     try:
+            token = auth_header.split(" ")[1]  # Bearer TOKEN
+            payload = jwt.decode(
+                token,
+                SECRET_KEY,
+                algorithms=["HS256"]
+            )
+     except:
+            return jsonify({"error": "Invalid token"}), 401
+
+     request.user_id = payload["user_id"]
+     return f(*args, **kwargs)
+
+    return wrapper 
 
 @app.route("/profile")
+@require_jwt
 def profile():
-    # check if user is logged in
-    if "user_id" not in session:
-        return jsonify({"error": "Unauthorized"}), 401
+    user_id = request.user_id
+    user = get_user_by_id(user_id)
 
-    return jsonify({"message": "Welcome to your profile"})
+    return jsonify({
+        "id": user[0],
+        "username": user[1]
+    })
+
 
 
 @app.route("/logout")

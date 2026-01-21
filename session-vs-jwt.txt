@@ -1,0 +1,20 @@
+1️⃣ Stateful (sessions):
+Stateful means the server stores and remembers user data between requests.
+2️⃣ JWT data location:
+JWT authentication data is stored on the client, not on the server.
+3️⃣ JWT scalability:
+JWT scales well because any server can verify the token without shared storage.
+4️⃣ JWT flow order:
+Client logs in → server validates credentials → server generates JWT → client sends JWT with each request.
+5️⃣ Server behavior:
+Sessions require server lookup of session data, while JWT requires signature verification only.
+6️⃣ Flask API choice:
+JWT is best for APIs used by mobile apps and SPAs because it is stateless and scalable.
+7️⃣ JWT in cookie:
+Storing JWT in a cookie does not make it a session because JWT remains stateless.
+8️⃣ Logout difference:
+Logout is easier with sessions because the server can delete session data immediately, unlike JWT.
+9️⃣ Refresh tokens:
+Refresh tokens allow short-lived JWTs to be renewed securely without re-login.
+🔟 JWT + server storage use case:
+JWT is combined with server storage for refresh tokens or token revocation.

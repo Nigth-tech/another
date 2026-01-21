@@ -3,8 +3,6 @@
 # Logic that is not SQL
 # Logic reused in many places
 
-
-
 from werkzeug.security import generate_password_hash, check_password_hash
 
 def hash_password(password):

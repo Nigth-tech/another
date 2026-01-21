@@ -1,5 +1,7 @@
 from db import get_db
 from flask import session   
+from functools import wraps
+
 
 # create users table (runs once)
 def create_users_table():
@@ -43,6 +45,20 @@ def get_user_by_username(username):
     conn.close()
 
     return user
+def get_user_by_id(user_id):
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM users WHERE user_id = ?",
+        (user_id,)
+    )
+
+    user = cursor.fetchone()  # returns ONE row or None
+    conn.close()
+
+    return user
+
 
 def get_all_users():
     conn = get_db()
@@ -149,9 +165,4 @@ def require_login():
     return True
    
 
-   
-   
-
-    
-
-    
+         
